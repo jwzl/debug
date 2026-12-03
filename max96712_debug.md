@@ -857,3 +857,5 @@ Gemini-335Lg 并不是只有一个图像 Sensor，而是有左右两个 IR Senso
 - Right IR：右目红外 Sensor。
 两个 Sensor 同时观察同一个场景，由于安装位置存在约 95 mm 的基线距离，因此左右图像存在视差。
 
+## analog 官网
+https://www.analog.com/en/search.html?query=MAX96717
