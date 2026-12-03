@@ -41,3 +41,10 @@ cat /sys/kernel/debug/pinctrl/*/pinmux-pins | grep -iE "paa4|paa7|pbb2"
     含义：A 代表 After（之后）。-A40 表示打印匹配行后面（下方）的 40 行内容。
 
     作用：在排查故障时非常关键，因为很多错误或日志触发后，紧接着会有长达数十行的异常堆栈信息（Stack Trace）、错误原因、Dump 数据或后续处理日志。
+    
+    
+# 3. install CUDA dev
+```
+apt install nvidia-cuda-dev
+```
+
