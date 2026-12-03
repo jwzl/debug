@@ -849,3 +849,11 @@ ADI 的 MAX96717/F/R User Guide 第 3 页给出了明确的型号差异：
 
 这个绑定关系有驱动决定的。
 
+Gemini-335Lg 并不是只有一个图像 Sensor，而是有左右两个 IR Sensor，另外还有一个 RGB Sensor。它们集成在同一个相机模组中，通过一条 GMSL2 链路向 Jetson 传输数据。
+奥比中光官方数据手册的系统框图明确标出了 Left IR、Right IR、RGB、ISP 和 MX6800。Orbbec
+1. 为什么叫双目？
+**因为它有两个物理位置不同的红外成像模块：**
+- Left IR：左目红外 Sensor。
+- Right IR：右目红外 Sensor。
+两个 Sensor 同时观察同一个场景，由于安装位置存在约 95 mm 的基线距离，因此左右图像存在视差。
+
