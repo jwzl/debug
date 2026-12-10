@@ -1,43 +1,24 @@
-# 1. 持续采集视频流
-```
-udevadm info -a -n /dev/video4
+**RDK S600 debug 说明**
+# 1. 关于boardid
+S600 Board ID 是一个 28-bit 无符号整数，由 ADC0、ADC1、ADC2、ADC4、ADC5、ADC6 六个通道共同决定。
+| Board ID 位域 | ADC 通道 | 功能说明 | 可配置性 | 档位范围 |
+|---|---|---|---|---|
+| [27:24] | ADC0 | 地瓜硬件区分 | 用户不可更改 | 0x0～0x7 |
+| [23:20] | ADC1 | 地瓜硬件区分 | 用户不可更改 | 0x0～0x7 |
+| [19:16] | ADC2 | 地瓜硬件区分 | 用户不可更改 | 0x0～0x7 |
+| [15:12] | ADC4 | Module 底板区分/BOARD_ID4 | 用户可更改 | 0x0～0x6 |
+| [11:8] | ADC5 | 底板版本区分/BOARD_ID5 | 用户可更改 | 0x0～0x6 |
+| [7:4] | ADC6 | 预留，固定为 0x1/BOARD_ID6 | 用户不可更改 | 0x1 |
+| [3:0] | — | 保留位，默认为 0x0 | — | 0x0 |
 
- v4l2-ctl -d /dev/video2 -c sensor_mode=1,trig_pin=0xffff0007
- 
-v4l2-ctl -d /dev/video0 \
-    --stream-mmap \
-    --stream-count=0 --verbose
-```
-## fsync
-```
-v4l2-ctl -d /dev/video0 -c sensor_mode=2,trig_pin=0x00020007,trig_mode=2
-v4l2-ctl -d /dev/video1 -c sensor_mode=2,trig_pin=0x00020007,trig_mode=2 
-v4l2-ctl -d /dev/video2 -c sensor_mode=2,trig_pin=0x00020007,trig_mode=2
-v4l2-ctl -d /dev/video3 -c sensor_mode=2,trig_pin=0x00020007,trig_mode=2
-v4l2-ctl -d /dev/video4 -c sensor_mode=2,trig_pin=0x00020007,trig_mode=2
-v4l2-ctl -d /dev/video5 -c sensor_mode=2,trig_pin=0x00020007,trig_mode=2
-v4l2-ctl -d /dev/video6 -c sensor_mode=2,trig_pin=0x00020007,trig_mode=2
-v4l2-ctl -d /dev/video7 -c sensor_mode=2,trig_pin=0x00020007,trig_mode=2
-```
-**ZEDX必须，先启动 TSC(打开 /dev/cdi_tsc 并写入 ON),再 STREAMON**
+RDK S600 EVM 的 boardid 是一个28bit 的无符号整形，例如0x5131310，其中 boardid[27:24]对应 ADC0，为0x5；boardid[23:20]对应 ADC1，为0x1；boardid[19:16]对应 ADC2，为0x3；boardid[15:12]对应 ADC4，为0x1；boardid[11:8]对应 ADC5，为0x3；boardid[7:4]对应 ADC6，为0x1；boardid[3:0]默认为0x0
+
+# 2. 关于RDK S600 的MCU 
+地瓜机器人将它们划分为 MCU0 和 MCU1 两个逻辑单元，各自承担不同的职责：
+- MCU0（管理/系统域）：通常运行闭源的系统固件，负责启动、电源管理、OTA 升级等底层基础功能。它拥有独立的 ICU、RTC、部分 I2C 和 IPC 实例。日常开发中一般不直接修改它。
+- MCU1（应用/实时域）：这是用户主要进行开发的核心域。它运行开源的 FreeRTOS 系统，专门用于执行硬实时任务，例如电机 PID 控制环、IMU 数据预处理、CAN 总线通信（如 CAN1-4, CAN10）以及以太网初始化等。
+
+细节请参考：https://sdk.d-robotics.cc/sdk_release/rdk_doc/Advanced_development/mcu_development/basic_information
 
 
-# 2. 判断pinmux 引脚是不是被内核占用？ 
-```
-cat /sys/kernel/debug/pinctrl/*/pinmux-pins | grep -iE "paa4|paa7|pbb2"
-```
--E (--extended-regexp)：使用扩展正则表达式（Extended Regular Expressions, ERE）
 
-# 3. grep -B5 -A40 xxx 
-
-1. -B5 (--before-context=5)：打印前置上下文
-
-    含义：B 代表 Before（之前）。-B5 表示打印匹配行前面（上方）的 5 行内容。
-
-    作用：帮你了解在触发这个关键字之前，系统或程序做了什么铺垫。
-
-2. -A40 (--after-context=40)：打印后置上下文
-
-    含义：A 代表 After（之后）。-A40 表示打印匹配行后面（下方）的 40 行内容。
-
-    作用：在排查故障时非常关键，因为很多错误或日志触发后，紧接着会有长达数十行的异常堆栈信息（Stack Trace）、错误原因、Dump 数据或后续处理日志。
