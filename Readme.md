@@ -48,3 +48,21 @@ cat /sys/kernel/debug/pinctrl/*/pinmux-pins | grep -iE "paa4|paa7|pbb2"
 apt install nvidia-cuda-dev
 ```
 
+# 4. wlan
+**FME164Q 不支持蓝牙，因为它的蓝牙接口是UART**
+```
+echo wlan | sudo tee /etc/modules-load.d/wlan.conf
+echo "options wlan country_code=CN" | sudo tee /etc/modprobe.d/wlan.conf
+```
+
+# 5. Enable VI tracing logs.
+```bash
+modprobe rtcpu_debug
+echo 1 > /sys/kernel/debug/tracing/tracing_on
+echo 30720 > /sys/kernel/debug/tracing/buffer_size_kb
+echo 1 > /sys/kernel/debug/tracing/events/tegra_rtcpu/enable
+echo 1 > /sys/kernel/debug/tracing/events/freertos/enable
+echo 2 > /sys/kernel/debug/camrtc/log-level
+echo > /sys/kernel/debug/tracing/trace
+cat /sys/kernel/debug/tracing/trace
+```
